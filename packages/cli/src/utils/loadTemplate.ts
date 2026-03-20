@@ -1,31 +1,55 @@
 import { join } from 'node:path'
 import { copy } from 'fs-extra'
-import { downloadTemplate } from 'giget'
+import { logger } from './logger'
+import { isValidTemplate } from './validate'
 
 interface LoadTemplateOptions {
   projectName: string
   templateName: string
-  local?: boolean
+  targetPath: string
 }
 
-const loadRemoteTemplate = async (options: Omit<LoadTemplateOptions, 'local'>) => {
-  // 从远程拉取模板
-  const { projectName } = options
-  const {dir} = await downloadTemplate('https://codeload.github.com/design-sparx/antd-multipurpose-dashboard/tar.gz/refs/heads/main', {dir: `${process.cwd()}/.temp`})
-  copy(dir, `${process.cwd()}/${projectName}`)
-}
-
-const loadLocalTemplate = (options: Omit<LoadTemplateOptions, 'local'>) => {
-  // 将模板拷贝到当前目录下
-  const { projectName, templateName } = options
-  copy(join(__dirname, `../templates/template-${templateName}`), `${process.cwd()}/${projectName}`)
-}
-
-export function loadTemplate(options: LoadTemplateOptions) {
-  const { local, ...restOptions } = options
-  if (local) {
-    loadLocalTemplate(restOptions)
-  } else {
-    loadRemoteTemplate(restOptions)
+export class TemplateError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'TemplateError'
   }
+}
+
+function getErrorMessage(error: unknown): string | undefined {
+  return error instanceof Error ? error.message : undefined
+}
+
+export async function loadLocalTemplate(options: LoadTemplateOptions): Promise<void> {
+  const { projectName, templateName, targetPath } = options
+
+  if (!isValidTemplate(templateName)) {
+    throw new TemplateError(`无效的模板名称: ${templateName}`)
+  }
+
+  const templateDir = join(__dirname, '../templates', `template-${templateName}`)
+  const destPath = targetPath || join(process.cwd(), projectName)
+
+  logger.info(`加载本地模板: ${templateName}`)
+  logger.debug(`模板源目录: ${templateDir}`)
+  logger.debug(`目标目录: ${destPath}`)
+
+  try {
+    await copy(templateDir, destPath, {
+      overwrite: false,
+      errorOnExist: true
+    })
+    logger.success(`模板 ${templateName} 已成功加载`)
+  } catch (error: unknown) {
+    const message = getErrorMessage(error)
+
+    if (message?.includes('already exists')) {
+      throw new TemplateError(`目标目录已存在: ${destPath}`)
+    }
+    throw new TemplateError(`模板拷贝失败: ${message || '未知错误'}`)
+  }
+}
+
+export async function loadTemplate(options: LoadTemplateOptions): Promise<void> {
+  await loadLocalTemplate(options)
 }
