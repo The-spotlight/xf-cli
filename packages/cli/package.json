@@ -16,6 +16,8 @@
   "scripts": {
     "dev": "tsup --watch",
     "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "release": "pnpm build && pnpm publish"
   },
   "keywords": [],
@@ -30,5 +32,8 @@
     "prompts": "2.4.2",
     "tsup": "8.2.4",
     "typescript": "5.8.2"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0"
   }
 }
