@@ -16,7 +16,10 @@
   "scripts": {
     "dev": "tsup --watch",
     "build": "tsup",
-    "release": "pnpm build && pnpm publish"
+    "release": "pnpm build && pnpm publish",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [],
   "license": "ISC",
@@ -30,5 +33,9 @@
     "prompts": "2.4.2",
     "tsup": "8.2.4",
     "typescript": "5.8.2"
+  },
+  "devDependencies": {
+    "@vitest/runner": "^4.1.0",
+    "vitest": "^4.1.0"
   }
 }
