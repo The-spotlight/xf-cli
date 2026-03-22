@@ -59,6 +59,12 @@ export function create(program: Command) {
               value: t
             }))
           })
+
+          if (!templateRes.template) {
+            logger.info('已取消创建')
+            return
+          }
+
           template = templateRes.template
         }
 

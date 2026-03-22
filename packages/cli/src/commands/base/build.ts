@@ -9,15 +9,14 @@ export function build(program: Command) {
     .action(() => {
       logger.log('Building CLI')
 
-      // const command = 'npm'
-      // const params = ['run', 'build']
-      
-      // child.on('close', code => {
-      //   logger.log('子进程退出，退出码 ' + code)
-      // })
-
-      execSync('npm run build', {
-        stdio: 'inherit',
-      })
+      try {
+        execSync('npm run build', {
+          stdio: 'inherit',
+          cwd: process.cwd()
+        })
+      } catch {
+        logger.error('构建失败')
+        process.exit(1)
+      }
     })
 }

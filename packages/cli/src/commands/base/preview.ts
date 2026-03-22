@@ -9,19 +9,14 @@ export function preview(program: Command) {
     .action(() => {
       logger.log('preview CLI')
 
-      // const command = 'npm'
-      // const params = ['run', 'preview']
-
-      // const child = spawn(command, params, {
-      //   stdio: 'inherit'
-      // })
-
-      // child.on('close', code => {
-      //   logger.log('子进程退出，退出码 ' + code)
-      // })
-
-      execSync('npm run preview', {
-        stdio: 'inherit'
-      })
+      try {
+        execSync('npm run preview', {
+          stdio: 'inherit',
+          cwd: process.cwd()
+        })
+      } catch {
+        logger.error('预览失败')
+        process.exit(1)
+      }
     })
 }
