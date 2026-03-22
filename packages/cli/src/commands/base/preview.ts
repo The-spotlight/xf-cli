@@ -7,21 +7,17 @@ export function preview(program: Command) {
     .createCommand('preview')
     .description('preview CLI')
     .action(() => {
-      logger.log('preview CLI')
+      logger.log('Previewing production build...')
 
-      // const command = 'npm'
-      // const params = ['run', 'preview']
-
-      // const child = spawn(command, params, {
-      //   stdio: 'inherit'
-      // })
-
-      // child.on('close', code => {
-      //   logger.log('子进程退出，退出码 ' + code)
-      // })
-
-      execSync('npm run preview', {
-        stdio: 'inherit'
-      })
+      try {
+        execSync('npm run preview', {
+          stdio: 'inherit',
+          cwd: process.cwd()
+        })
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error)
+        logger.error(`预览失败: ${message}`)
+        process.exit(1)
+      }
     })
 }
