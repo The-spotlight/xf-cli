@@ -9,19 +9,14 @@ export function serve(program: Command) {
     .action(() => {
       logger.log('Serving CLI')
 
-      // const command = 'npm'
-      // const params = ['run', 'dev']
-
-      // const child = spawn(command, params, {
-      //   cwd: __dirname,
-      //   stdio: 'inherit',
-      // })
-      // child.on('close', code => {
-      //   logger.log('子进程退出，退出码 ' + code)
-      // })
-
-      execSync('npm run dev', {
-        stdio: 'inherit'
-      })
+      try {
+        execSync('npm run dev', {
+          stdio: 'inherit',
+          cwd: process.cwd()
+        })
+      } catch {
+        logger.error('启动开发服务器失败')
+        process.exit(1)
+      }
     })
 }
