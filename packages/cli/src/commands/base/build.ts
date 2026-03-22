@@ -5,19 +5,18 @@ import { execSync } from 'node:child_process'
 export function build(program: Command) {
   return program
     .createCommand('build')
-    .description('Build CLI')
+    .description('构建项目')
     .action(() => {
-      logger.log('Building CLI')
-
-      // const command = 'npm'
-      // const params = ['run', 'build']
-      
-      // child.on('close', code => {
-      //   logger.log('子进程退出，退出码 ' + code)
-      // })
-
-      execSync('npm run build', {
-        stdio: 'inherit',
-      })
+      try {
+        logger.log('正在构建项目...')
+        execSync('npm run build', {
+          stdio: 'inherit',
+          cwd: process.cwd()
+        })
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error)
+        logger.error(`构建失败: ${message}`)
+        process.exit(1)
+      }
     })
 }
