@@ -60,6 +60,11 @@ export function create(program: Command) {
             }))
           })
           template = templateRes.template
+
+          if (!template) {
+            logger.info('已取消创建')
+            return
+          }
         }
 
         if (!useRemote && template) {
