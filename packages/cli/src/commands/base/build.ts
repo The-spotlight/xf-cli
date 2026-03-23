@@ -7,17 +7,17 @@ export function build(program: Command) {
     .createCommand('build')
     .description('Build CLI')
     .action(() => {
-      logger.log('Building CLI')
+      logger.log('Building project...')
 
-      // const command = 'npm'
-      // const params = ['run', 'build']
-      
-      // child.on('close', code => {
-      //   logger.log('子进程退出，退出码 ' + code)
-      // })
-
-      execSync('npm run build', {
-        stdio: 'inherit',
-      })
+      try {
+        execSync('npm run build', {
+          stdio: 'inherit',
+          cwd: process.cwd()
+        })
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error)
+        logger.error(`构建失败: ${message}`)
+        process.exit(1)
+      }
     })
 }
