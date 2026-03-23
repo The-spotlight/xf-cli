@@ -1,5 +1,5 @@
 import { join, resolve } from 'node:path'
-import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { copy } from 'fs-extra'
 import { downloadTemplate } from 'giget'
@@ -80,6 +80,9 @@ const loadRemoteTemplate = async (options: LoadTemplateOptions): Promise<void> =
   await copy(tempDir, targetDir)
 
   postProcessTemplate(targetDir, projectName)
+
+  // 清理临时目录
+  rmSync(tempDir, { recursive: true, force: true })
 }
 
 const loadLocalTemplate = async (options: LoadTemplateOptions): Promise<void> => {
