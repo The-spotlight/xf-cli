@@ -3,15 +3,15 @@
   "version": "0.0.1",
   "author": "augus",
   "description": "脚手架工具，可拉取vue、react模版",
-  "main": "index.js",
-  "module": "index.js",
-  "types": "index.d.ts",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "files": [
     "bin",
     "dist"
   ],
   "bin": {
-    "xf-cli": "/bin/xf"
+    "xf-cli": "./bin/xf"
   },
   "scripts": {
     "dev": "tsup --watch",
