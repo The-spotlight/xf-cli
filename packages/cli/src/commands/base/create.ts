@@ -2,11 +2,9 @@ import type { Command } from 'commander'
 import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { logger } from '../../utils/logger'
-import { loadTemplate, validateTemplateName } from '../../utils/loadTemplate'
+import { loadTemplate, validateTemplateName, getAvailableTemplates } from '../../utils/loadTemplate'
 import prompts from 'prompts'
 import pc from 'picocolors'
-
-const AVAILABLE_TEMPLATES = ['vue', 'vue-ts', 'react', 'react-ts', 'vanilla', 'vanilla-ts'] as const
 
 interface CreateOptions {
   template?: string
@@ -54,13 +52,13 @@ export function create(program: Command) {
             type: 'select',
             name: 'template',
             message: '请选择一个项目模板',
-            choices: AVAILABLE_TEMPLATES.map(t => ({
+            choices: getAvailableTemplates().map(t => ({
               title: t.charAt(0).toUpperCase() + t.slice(1),
               value: t
             }))
           })
           template = templateRes.template
-          
+
           if (!template) {
             logger.info('已取消创建')
             return

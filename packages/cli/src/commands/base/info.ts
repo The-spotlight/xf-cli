@@ -10,10 +10,6 @@ export function info(program: Command) {
     .createCommand('info')
     .description('Info CLI')
     .action(() => {
-      logger.info('Using consola 3.0.0')
-      logger.start('Building project...')
-      logger.warn('A new version of consola is available: 3.0.1')
-      logger.success('Project built!')
       logger.box('知行合一')
       logger.log('Info CLI')
       // 颜色控制
