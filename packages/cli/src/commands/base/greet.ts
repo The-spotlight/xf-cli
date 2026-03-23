@@ -14,6 +14,11 @@ export function greet(program: Command) {
         message: 'What is your name?'
       })
 
+      if (!nameRes.name) {
+        logger.info('已取消')
+        return
+      }
+
       const hobbyRes = await prompts({
         type: 'select',
         name: 'hobby',
@@ -24,6 +29,12 @@ export function greet(program: Command) {
           { title: '🎨', value: 'painting' }
         ]
       })
+
+      if (!hobbyRes.hobby) {
+        logger.info('已取消')
+        return
+      }
+
       // 打印日志
       logger.info(`Hello, ${nameRes.name}`)
       logger.success(`Your hobby is ${hobbyRes.hobby}`)
