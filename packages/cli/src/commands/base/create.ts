@@ -2,11 +2,9 @@ import type { Command } from 'commander'
 import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { logger } from '../../utils/logger'
-import { loadTemplate, validateTemplateName } from '../../utils/loadTemplate'
+import { loadTemplate, validateTemplateName, AVAILABLE_TEMPLATES } from '../../utils/loadTemplate'
 import prompts from 'prompts'
 import pc from 'picocolors'
-
-const AVAILABLE_TEMPLATES = ['vue', 'vue-ts', 'react', 'react-ts', 'vanilla', 'vanilla-ts'] as const
 
 interface CreateOptions {
   template?: string

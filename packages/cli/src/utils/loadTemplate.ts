@@ -19,7 +19,7 @@ function getPackageDir(): string {
   }
 }
 
-const AVAILABLE_TEMPLATES = ['vue', 'vue-ts', 'react', 'react-ts', 'vanilla', 'vanilla-ts'] as const
+export const AVAILABLE_TEMPLATES = ['vue', 'vue-ts', 'react', 'react-ts', 'vanilla', 'vanilla-ts'] as const
 type TemplateName = typeof AVAILABLE_TEMPLATES[number]
 
 export interface LoadTemplateOptions {
