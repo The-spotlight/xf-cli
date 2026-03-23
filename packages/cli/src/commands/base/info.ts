@@ -10,15 +10,9 @@ export function info(program: Command) {
     .createCommand('info')
     .description('Info CLI')
     .action(() => {
-      logger.info('Using consola 3.0.0')
-      logger.start('Building project...')
-      logger.warn('A new version of consola is available: 3.0.1')
-      logger.success('Project built!')
-      logger.box('知行合一')
-      logger.log('Info CLI')
-      // 颜色控制
-      logger.log(pc.bgGreen(`Product: xf-cli v${pkg.version}`))
-      logger.log(pc.green(`Author: ${pkg.author}`))
-      logger.log(pc.underline(`License: ${pkg.license}`))
+      logger.box('xf-cli 信息')
+      logger.log(pc.bgGreen(`产品: xf-cli v${pkg.version}`))
+      logger.log(pc.green(`作者: ${pkg.author}`))
+      logger.log(pc.underline(`许可证: ${pkg.license}`))
     })
 }
