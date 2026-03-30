@@ -5,6 +5,7 @@ import { greet } from "./base/greet";
 import { info } from "./base/info";
 import { serve } from "./base/serve";
 import { preview } from "./base/preview";
+import { list } from "./base/list";
 
 // 注册创建命令
 registerCommand(create)
@@ -18,3 +19,5 @@ registerCommand(info)
 registerCommand(serve)
 // 注册预览命令
 registerCommand(preview)
+// 注册列表命令
+registerCommand(list)
