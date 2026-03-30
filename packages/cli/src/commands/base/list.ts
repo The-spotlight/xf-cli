@@ -88,7 +88,8 @@ export function list(program: Command) {
   return program
     .createCommand('list')
     .description('List all available templates')
-    .action(() => {
+    .option('-f, --format <format>', 'Output format (text, json, simple)', 'text')
+    .action((options: { format: string }) => {
       const templates = scanTemplates()
 
       if (templates.length === 0) {
@@ -96,11 +97,25 @@ export function list(program: Command) {
         return
       }
 
-      logger.info('可用模板列表:')
-      logger.info('')
+      const format = options.format
 
-      for (const template of templates) {
-        logger.info(`  ${template.name}: ${template.description}`)
+      if (format === 'json') {
+        process.stdout.write(`${JSON.stringify(templates, null, 2)}\n`)
+      } else if (format === 'simple') {
+        for (const template of templates) {
+          process.stdout.write(`${template.name}\n`)
+        }
+      } else if (format === 'text') {
+        logger.info('可用模板列表:')
+        logger.info('')
+
+        for (const template of templates) {
+          logger.info(`  ${template.name}: ${template.description}`)
+        }
+      } else {
+        logger.error(`无效的格式: ${format}`)
+        logger.info('支持的格式: text, json, simple')
+        process.exit(1)
       }
     })
 }
