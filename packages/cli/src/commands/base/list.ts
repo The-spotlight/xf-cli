@@ -84,23 +84,60 @@ function scanTemplates(): TemplateInfo[] {
   return templates.sort((a, b) => a.name.localeCompare(b.name))
 }
 
+type OutputFormat = 'text' | 'json' | 'simple'
+
+function outputText(templates: TemplateInfo[]): void {
+  if (templates.length === 0) {
+    logger.info('暂无可用模板')
+    return
+  }
+
+  logger.info('可用模板列表:')
+  logger.info('')
+
+  for (const template of templates) {
+    logger.info(`  ${template.name}: ${template.description}`)
+  }
+}
+
+function outputJson(templates: TemplateInfo[]): void {
+  logger.log(JSON.stringify(templates, null, 2))
+}
+
+function outputSimple(templates: TemplateInfo[]): void {
+  for (const template of templates) {
+    logger.log(template.name)
+  }
+}
+
 export function list(program: Command) {
   return program
     .createCommand('list')
     .description('List all available templates')
-    .action(() => {
-      const templates = scanTemplates()
+    .option('-f, --format <format>', 'output format (text, json, simple)', 'text')
+    .action((options: { format: string }) => {
+      const format = options.format as OutputFormat
+      const validFormats: OutputFormat[] = ['text', 'json', 'simple']
 
-      if (templates.length === 0) {
-        logger.info('暂无可用模板')
-        return
+      if (!validFormats.includes(format)) {
+        logger.error(`无效的输出格式: ${format}`)
+        logger.error(`支持的格式: ${validFormats.join(', ')}`)
+        process.exit(1)
       }
 
-      logger.info('可用模板列表:')
-      logger.info('')
+      const templates = scanTemplates()
 
-      for (const template of templates) {
-        logger.info(`  ${template.name}: ${template.description}`)
+      switch (format) {
+        case 'json':
+          outputJson(templates)
+          break
+        case 'simple':
+          outputSimple(templates)
+          break
+        case 'text':
+        default:
+          outputText(templates)
+          break
       }
     })
 }
