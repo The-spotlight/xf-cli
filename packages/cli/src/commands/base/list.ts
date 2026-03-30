@@ -84,23 +84,53 @@ function scanTemplates(): TemplateInfo[] {
   return templates.sort((a, b) => a.name.localeCompare(b.name))
 }
 
+type FormatType = 'text' | 'json' | 'simple'
+
+interface ListOptions {
+  format?: FormatType
+}
+
 export function list(program: Command) {
   return program
     .createCommand('list')
     .description('List all available templates')
-    .action(() => {
+    .option('-f, --format <format>', 'Output format: text, json, or simple (default: text)')
+    .action((options: ListOptions) => {
       const templates = scanTemplates()
+      const format = options.format || 'text'
 
-      if (templates.length === 0) {
-        logger.info('暂无可用模板')
+      // Validate format
+      if (!['text', 'json', 'simple'].includes(format)) {
+        logger.error(`Invalid format: ${format}. Supported formats: text, json, simple`)
+        process.exitCode = 1
         return
       }
 
-      logger.info('可用模板列表:')
-      logger.info('')
+      switch (format) {
+        case 'json':
+          // eslint-disable-next-line no-console
+          console.log(JSON.stringify(templates, null, 2))
+          break
+        case 'simple':
+          templates.forEach(template => {
+            // eslint-disable-next-line no-console
+            console.log(template.name)
+          })
+          break
+        case 'text':
+        default:
+          if (templates.length === 0) {
+            logger.info('暂无可用模板')
+            return
+          }
 
-      for (const template of templates) {
-        logger.info(`  ${template.name}: ${template.description}`)
+          logger.info('可用模板列表:')
+          logger.info('')
+
+          for (const template of templates) {
+            logger.info(`  ${template.name}: ${template.description}`)
+          }
+          break
       }
     })
 }
