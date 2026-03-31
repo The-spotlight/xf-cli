@@ -1,6 +1,6 @@
 import type { Command } from 'commander'
-import { existsSync, readdirSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { logger } from '../../utils/logger'
 import { loadTemplate } from '../../utils/loadTemplate'
 import prompts from 'prompts'
@@ -21,6 +21,7 @@ type TemplateValue = typeof AVAILABLE_TEMPLATES[number]['value']
 interface CreateOptions {
   template?: string
   remote?: string
+  force?: boolean
 }
 
 /**
@@ -57,13 +58,25 @@ export function create(program: Command) {
     .arguments('<name>')
     .option('-t, --template <template>', 'Template name')
     .option('-r, --remote <url>', 'Remote git repository URL to use as template')
+    .option('-f, --force', 'Force overwrite existing directory')
     .action(async (projectName: string, options: CreateOptions) => {
       const targetDir = resolve(process.cwd(), projectName)
 
       // 1. 目标目录校验：检查目录是否存在且非空
       if (isDirectoryExistsAndNonEmpty(targetDir)) {
-        logger.error(`目标目录 "${projectName}" 已存在且非空，请选择一个空目录或删除已有目录后再试。`)
-        process.exit(1)
+        if (!options.force) {
+          logger.error(`目标目录 "${projectName}" 已存在且非空，请选择一个空目录或删除已有目录后再试。`)
+          process.exit(1)
+        }
+
+        logger.warn(`目标目录 "${projectName}" 已存在且非空，--force 选项将删除该目录并重新创建。`)
+        try {
+          rmSync(targetDir, { recursive: true, force: true })
+          logger.info(`已删除目录 "${projectName}"`)
+        } catch (error) {
+          logger.error(`删除目录失败: ${error instanceof Error ? error.message : String(error)}`)
+          process.exit(1)
+        }
       }
 
       const { template, remote } = options
