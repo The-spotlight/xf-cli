@@ -1,6 +1,7 @@
 import type { Command } from 'commander'
 import { existsSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { remove } from 'fs-extra'
 import { logger } from '../../utils/logger'
 import { loadTemplate } from '../../utils/loadTemplate'
 import prompts from 'prompts'
@@ -21,6 +22,7 @@ type TemplateValue = typeof AVAILABLE_TEMPLATES[number]['value']
 interface CreateOptions {
   template?: string
   remote?: string
+  force?: boolean
 }
 
 /**
@@ -57,13 +59,34 @@ export function create(program: Command) {
     .arguments('<name>')
     .option('-t, --template <template>', 'Template name')
     .option('-r, --remote <url>', 'Remote git repository URL to use as template')
+    .option('-f, --force', 'Overwrite existing directory if it exists')
     .action(async (projectName: string, options: CreateOptions) => {
       const targetDir = resolve(process.cwd(), projectName)
 
       // 1. 目标目录校验：检查目录是否存在且非空
       if (isDirectoryExistsAndNonEmpty(targetDir)) {
-        logger.error(`目标目录 "${projectName}" 已存在且非空，请选择一个空目录或删除已有目录后再试。`)
-        process.exit(1)
+        if (options.force) {
+          // 提醒用户并确认删除
+          const confirm = await prompts({
+            type: 'confirm',
+            name: 'value',
+            message: `目录 "${projectName}" 已存在且非空。是否确定要覆盖？`,
+            initial: false,
+          })
+
+          if (!confirm.value) {
+            logger.info('已取消创建项目')
+            process.exit(0)
+          }
+
+          // 删除已有目录
+          logger.info(`正在删除已有目录 "${projectName}"...`)
+          await remove(targetDir)
+          logger.success(`已删除已有目录 "${projectName}"`)
+        } else {
+          logger.error(`目标目录 "${projectName}" 已存在且非空，请选择一个空目录或使用 --force 选项覆盖。`)
+          process.exit(1)
+        }
       }
 
       const { template, remote } = options
